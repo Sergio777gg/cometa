@@ -4,7 +4,7 @@ import Layout from './components/Layout.jsx';
 import EditorDialog from './components/EditorDialog.jsx';
 import { EmptyState, Icon } from './components/UI.jsx';
 import { DEMO_USER_ID, TASK_STATUSES } from './model/options.js';
-import { canCreateProject, canManageProject, viewWorkspace } from './model/permissions.js';
+import { canCreateProject, canManageProject, viewWorkspace, canChangeTaskStatus } from './model/permissions.js';
 import { loadWorkspace, saveWorkspace } from './services/workspace.js';
 import Dashboard from './pages/Dashboard.jsx';
 import Projects from './pages/Projects.jsx';
@@ -24,9 +24,11 @@ export default function App() {
   const visibleWorkspace = currentUser && viewWorkspace(workspace, currentUser);
   const managedProjects =
     visibleWorkspace?.projects.filter((project) => canManageProject(currentUser, project)) ?? [];
-  const taskActions = managedProjects.length
-    ? { onNewTask: newTask, onEditTask: editTask, onTaskStatus: updateTaskStatus }
-    : {};
+  const taskActions = {
+    onNewTask: managedProjects.length ? newTask : undefined,
+    onEditTask: managedProjects.length ? editTask : undefined,
+    onTaskStatus: updateTaskStatus,
+  };
   const section = pathname.startsWith('/proyectos')
     ? 'Proyectos'
     : pathname.startsWith('/tareas')
@@ -98,7 +100,8 @@ export default function App() {
   }
 
   function updateTaskStatus(task, status) {
-    if (!managesProject(task.projectId)) return;
+    const project = workspace.projects.find((item) => item.id === task.projectId);
+    if (!canChangeTaskStatus(currentUser, project, task)) return;
     if (!Object.hasOwn(TASK_STATUSES, status) || task.status === status) return;
     try {
       saveItem('tasks', { ...task, status }, `Estado actualizado a «${TASK_STATUSES[status]}».`);
@@ -108,6 +111,7 @@ export default function App() {
   }
 
   function editTask(item) {
+    if (!managesProject(item.projectId)) return;
     setEditor({ type: 'task', item: { ...item, assigneeId: item.assigneeId || '' } });
   }
 
@@ -159,7 +163,12 @@ export default function App() {
       )}
       {visibleWorkspace && (
         <Routes>
-          <Route path="/" element={<Dashboard workspace={visibleWorkspace} onEditTask={taskActions.onEditTask} />} />
+          <Route
+            path="/"
+            element={
+              <Dashboard workspace={visibleWorkspace} currentUser={currentUser} onEditTask={taskActions.onEditTask} />
+            }
+          />
           <Route path="/proyectos" element={<Projects workspace={visibleWorkspace} />} />
           <Route
             path="/proyectos/:projectId"
@@ -175,7 +184,7 @@ export default function App() {
           />
           <Route
             path="/tareas"
-            element={<Tasks workspace={visibleWorkspace} {...taskActions} />}
+            element={<Tasks workspace={visibleWorkspace} currentUser={currentUser} {...taskActions} />}
           />
           <Route
             path="*"

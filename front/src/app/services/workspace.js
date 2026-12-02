@@ -1,4 +1,5 @@
 import { createDemoWorkspace } from '../data/demo.js';
+import { ROLES } from '../model/options.js';
 
 const STORAGE_KEY = 'rumbo-workspace-v1';
 
@@ -18,7 +19,16 @@ export async function loadWorkspace() {
   ) {
     throw new Error('Los datos guardados tienen un formato inválido.');
   }
-  return workspace;
+  const leaders = workspace.users.filter((user) => user.role === ROLES.leader);
+  if (!leaders.length) throw new Error('No hay perfiles de líder disponibles.');
+
+  // Completa los proyectos guardados antes de incorporar leaderId.
+  const projects = workspace.projects.map((project) => {
+    if (leaders.some((leader) => leader.id === project.leaderId)) return project;
+    const leader = leaders.find((candidate) => project.memberIds.includes(candidate.id)) ?? leaders[0];
+    return { ...project, leaderId: leader.id };
+  });
+  return { ...workspace, projects };
 }
 
 export function saveWorkspace(workspace) {

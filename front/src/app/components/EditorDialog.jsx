@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { PRIORITIES, PROJECT_STATUSES, TASK_STATUSES } from '../model/options.js';
+import { PRIORITIES, PROJECT_STATUSES, ROLES, TASK_STATUSES } from '../model/options.js';
 import { daysFromToday } from '../utils/dates.js';
 import { validateProject, validateTask } from '../utils/validation.js';
 import { Avatar, Icon, Options, Select } from './UI.jsx';
@@ -31,7 +31,7 @@ export default function EditorDialog({ editor, workspace, taskProjects, onClose,
   const { users, tasks } = workspace;
   const [values, setValues] = useState(() => {
     if (isEditing) return editor.item;
-    if (isProject) return { name: '', description: '', status: 'active', memberIds: [] };
+    if (isProject) return { name: '', description: '', status: 'active', leaderId: '', memberIds: [] };
     return {
       title: '',
       description: '',
@@ -72,7 +72,7 @@ export default function EditorDialog({ editor, workspace, taskProjects, onClose,
 
   function submit(event) {
     event.preventDefault();
-    const nextErrors = isProject ? validateProject(values, tasks) : validateTask(values, taskProjects);
+    const nextErrors = isProject ? validateProject(values, tasks, users) : validateTask(values, taskProjects);
     setErrors(nextErrors);
     setSaveError('');
     if (Object.keys(nextErrors).length > 0) return;
@@ -140,6 +140,23 @@ export default function EditorDialog({ editor, workspace, taskProjects, onClose,
                     onChange={(event) => change('status', event.target.value)}
                   >
                     <Options values={PROJECT_STATUSES} />
+                  </Select>
+                )}
+              </Field>
+              <Field name="leaderId" label="Líder del proyecto" error={errors.leaderId}>
+                {(props) => (
+                  <Select
+                    {...props}
+                    required
+                    value={values.leaderId}
+                    onChange={(event) => change('leaderId', event.target.value)}
+                  >
+                    <option value="">Selecciona un líder</option>
+                    {users.filter((user) => user.role === ROLES.leader).map((user) => (
+                      <option key={user.id} value={user.id}>
+                        {user.name}
+                      </option>
+                    ))}
                   </Select>
                 )}
               </Field>
@@ -278,6 +295,11 @@ export default function EditorDialog({ editor, workspace, taskProjects, onClose,
           )}
         </div>
         <div className="dialog-actions">
+          {!isProject && isEditing && (
+            <button className="button button-secondary" type="button">
+              Eliminar tarea
+            </button>
+          )}
           <button className="button button-secondary" type="button" onClick={onClose}>
             Cancelar
           </button>

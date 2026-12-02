@@ -1,4 +1,4 @@
-# CoMeta
+# CoMeta · Guía del frontend
 
 CoMeta es una plataforma web para organizar proyectos, asignar tareas y consultar su avance. Esta versión corresponde a la primera entrega de Aplicaciones Web. React permite reutilizar componentes entre pantallas. React Router conserva rutas y filtros en la URL, y Vite actualiza el navegador al guardar cambios durante la sustentación.
 
@@ -39,11 +39,45 @@ front/
         └── utils/        Fechas y validaciones
 ```
 
+## Diagramas editables en VS Code
+
+Abre este archivo y presiona **Ctrl+Mayús+V** para mostrar la vista previa. Puedes cambiar los bloques Mermaid y revisar el resultado en el editor. [Documentación de Markdown y Mermaid en VS Code](https://code.visualstudio.com/docs/languages/markdown#_mermaid-diagram-rendering).
+
+### Arquitectura
+
+```mermaid
+flowchart LR
+    Entrada["main.jsx y App.jsx"] --> Vistas["Páginas y componentes"]
+    Vistas --> Reglas["Permisos y validaciones"]
+    Entrada --> Servicio["workspace.js"]
+    Servicio --> Inicio["demo.js"]
+    Servicio --> Guardado["localStorage"]
+```
+
+### Relaciones de los datos
+
+```mermaid
+flowchart LR
+    Usuario["Usuario"] -->|"leaderId o memberIds"| Proyecto["Proyecto"]
+    Usuario -->|"assigneeId opcional"| Tarea["Tarea"]
+    Proyecto -->|"projectId obligatorio"| Tarea
+```
+
+### Flujo para la demostración
+
+```mermaid
+flowchart LR
+    Admin["Valentina crea el proyecto y asigna al líder"] --> Lider["Mateo crea la tarea y asigna a Laura"]
+    Lider --> Equipo["Laura cambia el estado de su tarea"]
+```
+
+Para documentar una función JavaScript dentro del código puedes escribir un comentario JSDoc encima de su declaración. VS Code muestra esa explicación y la información de parámetros desde IntelliSense. [Documentación de JSDoc en VS Code](https://code.visualstudio.com/Docs/languages/javascript#_jsdoc-support).
+
 ## Qué puedes demostrar
 
 - **Resumen.** Muestra los proyectos activos y las tareas sin completar, vencidas y completadas. Las tarjetas llevan a los listados correspondientes. El avance se calcula dividiendo las tareas completadas entre todas las tareas de cada proyecto.
-- **Proyectos.** Permite crear y editar proyectos, consultar su avance, actualizar el equipo y ver sus tareas.
-- **Tareas.** Permite crear y editar tareas, cambiar su estado desde el listado y combinar búsqueda con filtros de estado, prioridad, responsable y fecha límite.
+- **Proyectos.** Permite crear y editar proyectos, designar su líder, consultar el avance y actualizar el equipo.
+- **Tareas.** Permite crear y editar tareas, cambiar su estado desde el listado y combinar búsqueda con filtros de estado, prioridad, responsable y fecha límite. La administradora también puede filtrar el listado general por proyecto.
 - **Validaciones.** Para crear un proyecto, escribe un nombre de al menos tres caracteres y selecciona un integrante. Para asignar una tarea, selecciona una persona del proyecto. La fecha límite debe ser igual o posterior a la fecha de creación. Para retirar a un integrante con tareas asignadas, reasígnalas primero o déjalas sin responsable.
 
 ## Datos de ejemplo
@@ -53,14 +87,14 @@ En una sesión privada nueva se cargan cuatro proyectos, doce tareas y cinco usu
 | Perfil de prueba | Permisos simulados |
 | --- | --- |
 | Valentina Rojas, administradora | Consulta y administra todos los proyectos y tareas. Puede crear proyectos. |
-| Mateo Ruiz, líder de proyecto | Consulta y administra los proyectos en los que figura como integrante y sus tareas. |
-| Laura Gómez, Andrés López y Sofía Pérez, integrantes | Consultan sus tareas asignadas dentro de sus proyectos y el contexto del equipo. |
+| Mateo Ruiz, líder de proyecto | Administra los proyectos que lidera y sus tareas. |
+| Laura Gómez, Andrés López y Sofía Pérez, integrantes | Consultan sus tareas asignadas y pueden cambiarles el estado. |
 
 Los perfiles se seleccionan sin credenciales y las restricciones de la demostración se prueban en el navegador.
 
 Las fechas de ejemplo son relativas al día en que abres la aplicación por primera vez en una sesión sin datos guardados. Los cambios se guardan en `localStorage` después de la primera edición. Para practicar desde cero o comprobar cambios en `demo.js`, abre la aplicación en una ventana privada nueva.
 
-Los proyectos se relacionan con los perfiles por `memberIds`. Cada tarea tiene un `projectId` y un `assigneeId` opcional. Se puede asignar a alguien del equipo y la fecha límite debe ser igual o posterior a la de creación. Vencida significa que pasó su fecha límite y sigue sin completar. El [checklist de entrega 1](ENTREGA-1.md) incluye el inventario de datos y el guion de prueba.
+Cada proyecto tiene un `leaderId` obligatorio y un equipo identificado por `memberIds`. Al cargar proyectos guardados sin líder, se usa un líder que ya esté en el equipo o, si hace falta, el primer perfil de líder disponible. Cada tarea tiene un `projectId` y un `assigneeId` opcional. Se puede asignar a alguien del equipo y la fecha límite debe ser igual o posterior a la de creación. Vencida significa que pasó su fecha límite y sigue sin completar. El [checklist de entrega 1](ENTREGA-1.md) incluye el inventario de datos y el guion de prueba.
 
 ## Cambios en vivo
 

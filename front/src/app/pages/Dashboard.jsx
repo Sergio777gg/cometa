@@ -4,7 +4,7 @@ import TaskTable from '../components/TaskTable.jsx';
 import { EmptyState, Icon } from '../components/UI.jsx';
 import { isOverdue } from '../utils/dates.js';
 
-export default function Dashboard({ workspace, onEditTask }) {
+export default function Dashboard({ workspace, currentUser, onEditTask }) {
   const { projects, tasks, users } = workspace;
   const activeProjects = projects.filter((project) => project.status === 'active');
   const openTasks = tasks.filter((task) => task.status !== 'done');
@@ -106,7 +106,14 @@ export default function Dashboard({ workspace, onEditTask }) {
             </Link>
           </div>
           {upcoming.length ? (
-            <TaskTable compact tasks={upcoming} projects={projects} users={users} onEdit={onEditTask} />
+            <TaskTable
+              compact
+              tasks={upcoming}
+              projects={projects}
+              users={users}
+              currentUser={currentUser}
+              onEdit={onEditTask}
+            />
           ) : (
             <EmptyState icon="check-circle" title="Estás al día">
               Las tareas sin completar aparecerán aquí.

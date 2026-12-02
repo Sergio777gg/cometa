@@ -39,6 +39,9 @@ export default function Projects({ workspace }) {
                 <Link to={`/proyectos/${project.id}`}>{project.name}</Link>
               </h2>
               {project.description && <p>{project.description}</p>}
+              <p>
+                <strong>Líder</strong> {users.find((user) => user.id === project.leaderId)?.name}
+              </p>
               <ProjectProgress project={project} tasks={tasks} />
               <div className="project-card-footer">
                 <div className="avatar-stack" aria-label={`${project.memberIds.length} integrantes`}>

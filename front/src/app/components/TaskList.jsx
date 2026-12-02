@@ -4,10 +4,20 @@ import { daysFromToday, isOverdue } from '../utils/dates.js';
 import TaskTable from './TaskTable.jsx';
 import { EmptyState, Icon, Options, Select } from './UI.jsx';
 
-export default function TaskList({ tasks, projects, users, showProject, onEdit, onStatusChange }) {
+export default function TaskList({
+  tasks,
+  projects,
+  users,
+  currentUser,
+  showProject,
+  showProjectFilter = false,
+  onEdit,
+  onStatusChange,
+}) {
   const [filters, setFilters] = useSearchParams();
   const query = filters.get('q') || '';
   const search = query.trim().toLocaleLowerCase('es');
+  const projectId = showProjectFilter ? filters.get('proyecto') || '' : '';
   const status = filters.get('estado') || '';
   const priority = filters.get('prioridad') || '';
   const assignee = filters.get('responsable') || '';
@@ -15,7 +25,7 @@ export default function TaskList({ tasks, projects, users, showProject, onEdit, 
   const date = filters.get('fecha') || '';
   const today = daysFromToday();
   const nextWeek = daysFromToday(7);
-  const hasFilters = Boolean(query || status || priority || assignee || due);
+  const hasFilters = Boolean(query || projectId || status || priority || assignee || due);
 
   function updateFilter(key, value) {
     const next = new URLSearchParams(filters);
@@ -28,6 +38,7 @@ export default function TaskList({ tasks, projects, users, showProject, onEdit, 
   const filteredTasks = tasks
     .filter((task) => {
       if (!task.title.toLocaleLowerCase('es').includes(search)) return false;
+      if (projectId && task.projectId !== projectId) return false;
       if (status === 'open' && task.status === 'done') return false;
       if (status && status !== 'open' && task.status !== status) return false;
       if (priority && task.priority !== priority) return false;
@@ -53,6 +64,20 @@ export default function TaskList({ tasks, projects, users, showProject, onEdit, 
             onChange={(event) => updateFilter('q', event.target.value)}
           />
         </label>
+        {showProjectFilter && (
+          <Select
+            aria-label="Filtrar por proyecto"
+            value={projectId}
+            onChange={(event) => updateFilter('proyecto', event.target.value)}
+          >
+            <option value="">Todos los proyectos</option>
+            {projects.map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name}
+              </option>
+            ))}
+          </Select>
+        )}
         <Select
           aria-label="Filtrar por estado"
           value={status}
@@ -117,6 +142,7 @@ export default function TaskList({ tasks, projects, users, showProject, onEdit, 
           tasks={filteredTasks}
           projects={projects}
           users={users}
+          currentUser={currentUser}
           showProject={showProject}
           onEdit={onEdit}
           onStatusChange={onStatusChange}

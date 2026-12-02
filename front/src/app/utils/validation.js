@@ -1,7 +1,7 @@
-import { PRIORITIES, PROJECT_STATUSES, TASK_STATUSES } from '../model/options.js';
+import { PRIORITIES, PROJECT_STATUSES, ROLES, TASK_STATUSES } from '../model/options.js';
 import { daysFromToday } from './dates.js';
 
-export function validateProject(project, tasks) {
+export function validateProject(project, tasks, users) {
   const errors = {};
 
   if (project.name.trim().length < 3 || project.name.trim().length > 60) {
@@ -12,6 +12,9 @@ export function validateProject(project, tasks) {
   }
   if (!Object.hasOwn(PROJECT_STATUSES, project.status)) {
     errors.status = 'Selecciona un estado válido.';
+  }
+  if (!users.some((user) => user.id === project.leaderId && user.role === ROLES.leader)) {
+    errors.leaderId = 'Selecciona un líder de proyecto.';
   }
   if (project.memberIds.length === 0) {
     errors.memberIds = 'Selecciona al menos un integrante.';

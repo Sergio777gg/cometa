@@ -39,7 +39,9 @@ export default function ProjectDetail({
   }
 
   const canManage = canManageProject(currentUser, project);
+  const leader = users.find((user) => user.id === project.leaderId);
   const members = users.filter((user) => project.memberIds.includes(user.id));
+  const otherMembers = members.filter((user) => user.id !== project.leaderId);
   const projectTasks = visibleTasks.filter((task) => task.projectId === project.id);
 
   return (
@@ -74,10 +76,19 @@ export default function ProjectDetail({
         </section>
         <section className="panel overview-panel" aria-labelledby="team-title">
           <div className="overview-heading">
-            <h2 id="team-title">Integrantes</h2>
+            <h2 id="team-title">Equipo del proyecto</h2>
           </div>
           <ul className="team-list">
-            {members.map((user) => (
+            {leader && (
+              <li>
+                <Avatar user={leader} />
+                <div>
+                  <strong>{leader.name}</strong>
+                  <span>Líder del proyecto</span>
+                </div>
+              </li>
+            )}
+            {otherMembers.map((user) => (
               <li key={user.id}>
                 <Avatar user={user} />
                 <div>
@@ -102,9 +113,10 @@ export default function ProjectDetail({
         tasks={projectTasks}
         projects={projects}
         users={members}
+        currentUser={currentUser}
         showProject={false}
         onEdit={canManage ? onEditTask : undefined}
-        onStatusChange={canManage ? onTaskStatus : undefined}
+        onStatusChange={onTaskStatus}
       />
     </>
   );

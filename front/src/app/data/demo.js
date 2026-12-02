@@ -17,6 +17,7 @@ export function createDemoWorkspace() {
       description: 'Un punto de acceso para trámites, horarios y recursos académicos.',
       status: 'active',
       tone: 'violet',
+      leaderId: 'mateo',
       memberIds: ['valentina', 'mateo', 'laura'],
     },
     {
@@ -25,6 +26,7 @@ export function createDemoWorkspace() {
       description: 'Planeación y logística de la jornada de proyectos de la facultad.',
       status: 'active',
       tone: 'green',
+      leaderId: 'mateo',
       memberIds: ['valentina', 'laura', 'andres', 'sofia'],
     },
     {
@@ -33,6 +35,7 @@ export function createDemoWorkspace() {
       description: 'Organización del catálogo y búsqueda de material de consulta.',
       status: 'active',
       tone: 'blue',
+      leaderId: 'mateo',
       memberIds: ['mateo', 'andres', 'sofia'],
     },
     {
@@ -41,6 +44,7 @@ export function createDemoWorkspace() {
       description: 'Material de orientación para estudiantes nuevos.',
       status: 'paused',
       tone: 'amber',
+      leaderId: 'mateo',
       memberIds: ['valentina', 'sofia'],
     },
   ];

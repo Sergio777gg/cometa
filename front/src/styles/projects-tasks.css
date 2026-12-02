@@ -242,6 +242,10 @@ select option {
   width: 58%;
 }
 .text-button {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
   padding: 0;
   border: 0;
   border-radius: 3px;
@@ -255,6 +259,12 @@ select option {
 .text-button:hover {
   color: var(--accent);
   text-decoration: underline;
+}
+.task-edit-label {
+  color: var(--accent);
+  font-size: 0.78rem;
+  text-decoration: underline;
+  white-space: nowrap;
 }
 .task-project {
   display: block;

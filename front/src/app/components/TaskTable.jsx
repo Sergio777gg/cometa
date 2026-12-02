@@ -1,4 +1,5 @@
 import { PRIORITIES, TASK_STATUSES } from '../model/options.js';
+import { canChangeTaskStatus, canManageProject } from '../model/permissions.js';
 import { formatDate, isOverdue } from '../utils/dates.js';
 import { Avatar, Badge, Icon, Options, Select } from './UI.jsx';
 
@@ -9,6 +10,7 @@ export default function TaskTable({
   tasks,
   projects,
   users,
+  currentUser,
   compact,
   showProject = true,
   onEdit,
@@ -34,9 +36,17 @@ export default function TaskTable({
           return (
             <tr key={task.id}>
               <td className="task-name">
-                {onEdit ? (
-                  <button className="text-button" type="button" onClick={() => onEdit(task)}>
-                    {task.title}
+                {onEdit && canManageProject(currentUser, project) ? (
+                  <button
+                    className="text-button"
+                    type="button"
+                    aria-label={`Editar tarea ${task.title}`}
+                    onClick={() => onEdit(task)}
+                  >
+                    <span>{task.title}</span>
+                    <span className="task-edit-label" aria-hidden="true">
+                      Editar
+                    </span>
                   </button>
                 ) : (
                   <strong>{task.title}</strong>
@@ -56,7 +66,7 @@ export default function TaskTable({
                 </td>
               )}
               <td data-label="Estado">
-                {onStatusChange ? (
+                {onStatusChange && canChangeTaskStatus(currentUser, project, task) ? (
                   <span className={`status-select tone-${statusTones[task.status]}`}>
                     <Select
                       aria-label={`Estado de ${task.title}`}
