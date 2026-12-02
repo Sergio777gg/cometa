@@ -1,0 +1,182 @@
+/* Controles y estados compartidos */
+.panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.button,
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.button {
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 15px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.button .ph,
+.icon-button .ph {
+  font-size: 1.08rem;
+}
+.button-primary {
+  color: var(--text-inverse);
+  background: var(--accent);
+  box-shadow: var(--shadow-button);
+}
+.button-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.button-secondary {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--line-control);
+}
+.button-secondary:hover {
+  background: var(--blue-50);
+}
+.icon-button {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+}
+.icon-button:hover {
+  background: var(--icon-hover);
+}
+.text-link {
+  padding: 0;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.text-link:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+.muted {
+  color: var(--muted);
+}
+/* Alias histórico: se conserva para no romper las clases del HTML/JS.
+   Ahora utiliza cian (información/revisión) en lugar de violeta. */
+.tone-violet,
+.tone-cyan {
+  --tone-bg: var(--info-soft);
+  --tone-ink: var(--info);
+  --tone-fill: var(--info-fill);
+}
+.tone-blue {
+  --tone-bg: var(--blue-100);
+  --tone-ink: var(--blue-700);
+  --tone-fill: var(--blue-500);
+}
+.tone-rose {
+  --tone-bg: var(--danger-soft);
+  --tone-ink: var(--danger);
+  --tone-fill: var(--danger-fill);
+}
+.tone-green {
+  --tone-bg: var(--success-soft);
+  --tone-ink: var(--success);
+  --tone-fill: var(--success-fill);
+}
+.tone-amber {
+  --tone-bg: var(--warning-soft);
+  --tone-ink: var(--warning);
+  --tone-fill: var(--warning-fill);
+}
+.tone-slate {
+  --tone-bg: var(--neutral-soft);
+  --tone-ink: var(--neutral);
+  --tone-fill: var(--neutral-fill);
+}
+.avatar,
+.square-icon,
+.badge,
+.status-select {
+  color: var(--tone-ink);
+  background: var(--tone-bg);
+}
+.square-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  font-size: 1.3rem;
+}
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  font-size: 0.69rem;
+  font-weight: 700;
+}
+.badge {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 630;
+  white-space: nowrap;
+}
+.status-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
+}
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: 40px 18px;
+}
+.empty-state h2 {
+  font-size: 1.12rem;
+}
+.empty-state p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--muted);
+}
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--blue-100);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

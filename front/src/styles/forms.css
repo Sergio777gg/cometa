@@ -1,0 +1,140 @@
+/* Formularios y avisos */
+.editor {
+  width: min(550px, calc(100% - 28px));
+  max-height: calc(100dvh - 32px);
+  max-height: min(760px, calc(100dvh - 32px));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: inherit;
+  background: var(--surface);
+  box-shadow: var(--shadow-dialog);
+}
+.editor[open] {
+  display: flex;
+  flex-direction: column;
+}
+.editor::backdrop {
+  background: var(--backdrop);
+}
+body:has(.editor[open]) {
+  overflow: hidden;
+}
+.dialog-header,
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 20px;
+}
+.dialog-header {
+  border-bottom: 1px solid var(--line);
+}
+.dialog-header h2 {
+  font-size: 1.2rem;
+  letter-spacing: -0.025em;
+}
+.editor form {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dialog-fields {
+  display: grid;
+  gap: 13px;
+  padding: 16px 20px;
+  overflow: auto;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+.field label,
+.members-field legend {
+  font-size: 0.875rem;
+  font-weight: 640;
+}
+.field textarea {
+  resize: vertical;
+}
+.field-error {
+  color: var(--danger);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+[aria-invalid='true'] {
+  border-color: var(--danger) !important;
+}
+.members-field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  margin: 0;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.members-field legend {
+  padding: 0 4px;
+}
+.member-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  cursor: pointer;
+}
+.member-choice input {
+  accent-color: var(--accent);
+}
+.member-choice strong,
+.member-choice small {
+  display: block;
+}
+.member-choice strong {
+  font-size: 0.84rem;
+  font-weight: 640;
+}
+.member-choice small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.73rem;
+}
+.dialog-actions {
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+}
+.notice-region {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 4;
+  max-width: calc(100% - 44px);
+}
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px 6px 14px;
+  border: 1px solid var(--success-border);
+  border-radius: 10px;
+  color: var(--success);
+  background: var(--success-soft);
+  box-shadow: var(--shadow-notice);
+  font-size: 0.875rem;
+}
+.notice > .ph {
+  font-size: 1.15rem;
+}
+.notice-error {
+  border-color: var(--danger-border);
+  color: var(--danger);
+  background: var(--danger-soft);
+}
