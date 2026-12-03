@@ -73,8 +73,6 @@ flowchart LR
 
 Para documentar una función JavaScript dentro del código puedes escribir un comentario JSDoc encima de su declaración. VS Code muestra esa explicación y la información de parámetros desde IntelliSense. [Documentación de JSDoc en VS Code](https://code.visualstudio.com/Docs/languages/javascript#_jsdoc-support).
 
-## Qué puedes demostrar
-
 - **Resumen.** Muestra los proyectos activos y las tareas sin completar, vencidas y completadas. Las tarjetas llevan a los listados correspondientes. El avance se calcula dividiendo las tareas completadas entre todas las tareas de cada proyecto.
 - **Proyectos.** Permite crear y editar proyectos, designar su líder, consultar el avance y actualizar el equipo.
 - **Tareas.** Permite crear y editar tareas, cambiar su estado desde el listado y combinar búsqueda con filtros de estado, prioridad, responsable y fecha límite. La administradora también puede filtrar el listado general por proyecto.
