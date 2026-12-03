@@ -1,4 +1,4 @@
-import TaskList from '../components/TaskList.jsx';
+﻿import TaskList from '../components/TaskList.jsx';
 import { Icon } from '../components/UI.jsx';
 import { ROLES } from '../model/options.js';
 
@@ -28,7 +28,7 @@ export default function Tasks({ workspace, currentUser, onNewTask, onEditTask, o
         projects={projects}
         users={users}
         currentUser={currentUser}
-        showProjectFilter={currentUser.role === ROLES.administrator}
+        showProjectFilter={currentUser.role === ROLES.administrator || projects.length > 1}
         onEdit={onEditTask}
         onStatusChange={onTaskStatus}
       />
