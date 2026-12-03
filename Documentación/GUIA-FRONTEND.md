@@ -71,8 +71,6 @@ flowchart LR
     Lider --> Equipo["Laura cambia el estado de su tarea"]
 ```
 
-Para documentar una función JavaScript dentro del código puedes escribir un comentario JSDoc encima de su declaración. VS Code muestra esa explicación y la información de parámetros desde IntelliSense. [Documentación de JSDoc en VS Code](https://code.visualstudio.com/Docs/languages/javascript#_jsdoc-support).
-
 - **Resumen.** Muestra los proyectos activos y las tareas sin completar, vencidas y completadas. Las tarjetas llevan a los listados correspondientes. El avance se calcula dividiendo las tareas completadas entre todas las tareas de cada proyecto.
 - **Proyectos.** Permite crear y editar proyectos, designar su líder, consultar el avance y actualizar el equipo.
 - **Tareas.** Permite crear y editar tareas, cambiar su estado desde el listado y combinar búsqueda con filtros de estado, prioridad, responsable y fecha límite. La administradora también puede filtrar el listado general por proyecto.
@@ -94,22 +92,3 @@ Las fechas de ejemplo son relativas al día en que abres la aplicación por prim
 
 Cada proyecto tiene un `leaderId` obligatorio y un equipo identificado por `memberIds`. Al cargar proyectos guardados sin líder, se usa un líder que ya esté en el equipo o, si hace falta, el primer perfil de líder disponible. Cada tarea tiene un `projectId` y un `assigneeId` opcional. Se puede asignar a alguien del equipo y la fecha límite debe ser igual o posterior a la de creación. Vencida significa que pasó su fecha límite y sigue sin completar. El [checklist de entrega 1](ENTREGA-1.md) incluye el inventario de datos y el guion de prueba.
 
-## Cambios en vivo
-
-Mantén `npm.cmd start` en ejecución, abre el archivo que quieras editar y guarda el cambio. Vite actualiza la vista en el navegador.
-
-| Si te piden cambiar… | Abre… |
-| --- | --- |
-| El color de los botones principales | `src/styles/base.css` y cambia `--accent` al inicio. |
-| La barra lateral o el encabezado | `src/styles/layout.css`. |
-| El banner o las tarjetas del resumen | `src/styles/dashboard.css`. |
-| Los estilos según el ancho de la pantalla | `src/styles/responsive.css`. |
-| El título del resumen | `src/app/pages/Dashboard.jsx` y edita `Resumen de trabajo`. |
-| El texto de una prioridad o un estado | `src/app/model/options.js` y edita el texto a la derecha de la clave. |
-| Qué proyectos puede gestionar un perfil | `src/app/model/permissions.js` y revisa `canManageProject`. |
-| El mínimo de caracteres del nombre del proyecto | `src/app/utils/validation.js` y cambia el límite y el mensaje en `validateProject`. |
-| Una persona o tarea de ejemplo | `src/app/data/demo.js` y abre una sesión sin datos guardados para verlo. |
-
-Para ensayar, abre **Proyectos**, crea un proyecto con dos integrantes e intenta guardar una tarea con una fecha anterior a hoy. Corrige la fecha, asigna un responsable y marca la tarea como completada desde el listado. Verifica cómo se actualiza el avance. Busca un título que no exista para mostrar el estado sin resultados.
-
-La lectura y el guardado de los datos pasan por `src/app/services/workspace.js`.
