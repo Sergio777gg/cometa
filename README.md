@@ -49,9 +49,4 @@ La muestra incluye cinco perfiles, cuatro proyectos y doce tareas. Las fechas in
 
 El frontend usa **React**, **React Router**, **Vite** y CSS. El código fuente está en `front/src/`. Las carpetas `pages/` y `components/` organizan las vistas. Las reglas están en `model/` y `utils/`, y la carga y el guardado local en `services/`, todas bajo `front/src/app/`. Para esta entrega, los permisos se simulan en el cliente. La API REST, PostgreSQL y la autenticación de servidor corresponden a la entrega 2.
 
-## Documentación
 
-- [Checklist de entrega 1 y guion de sustentación](Documentaci%C3%B3n/ENTREGA-1.md)
-- [Guía del frontend, perfiles y diagramas editables](Documentaci%C3%B3n/GUIA-FRONTEND.md)
-- [Informe técnico de la entrega](Documentaci%C3%B3n/CoMeta%20-%20Informe%20formal%20de%20entrega%201.docx)
-- [Guía de estudio e inventario de archivos](Documentaci%C3%B3n/CoMeta%20-%20Gu%C3%ADa%20de%20estudio.docx)
