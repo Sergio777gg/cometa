@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { PRIORITIES, PROJECT_STATUSES, ROLES, TASK_STATUSES } from '../model/options.js';
+import { PRIORITIES, PROJECT_STATUSES, ROLE_LABELS, ROLES, taskStatusOptions } from '../model/options.js';
 import { daysFromToday } from '../utils/dates.js';
 import { validateProject, validateTask } from '../utils/validation.js';
 import { Avatar, Icon, Options, Select } from './UI.jsx';
@@ -24,8 +24,11 @@ function Field({ name, label, error, children }) {
   );
 }
 
-export default function EditorDialog({ editor, workspace, taskProjects, onClose, onSave }) {
+export default function EditorDialog({ editor, workspace, taskProjects, isAdministrator, busy, onClose, onSave, onDelete }) {
   const dialog = useRef(null);
+  const deleteButton = useRef(null);
+  const cancelDeleteButton = useRef(null);
+  const restoreDeleteFocus = useRef(false);
   const isProject = editor.type === 'project';
   const isEditing = Boolean(editor.item);
   const { users, tasks } = workspace;
@@ -45,6 +48,8 @@ export default function EditorDialog({ editor, workspace, taskProjects, onClose,
   });
   const [errors, setErrors] = useState({});
   const [saveError, setSaveError] = useState('');
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   const project = taskProjects.find((item) => item.id === values.projectId);
 
   useEffect(() => {
@@ -52,6 +57,15 @@ export default function EditorDialog({ editor, workspace, taskProjects, onClose,
     element.showModal();
     return () => element.close();
   }, []);
+
+  useEffect(() => {
+    if (confirmingDelete) {
+      cancelDeleteButton.current?.focus();
+    } else if (restoreDeleteFocus.current) {
+      deleteButton.current?.focus();
+      restoreDeleteFocus.current = false;
+    }
+  }, [confirmingDelete]);
 
   function change(name, value) {
     setValues({ ...values, [name]: value });
@@ -70,8 +84,9 @@ export default function EditorDialog({ editor, workspace, taskProjects, onClose,
     change('memberIds', memberIds);
   }
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
+    if (busy) return;
     const nextErrors = isProject ? validateProject(values, tasks, users) : validateTask(values, taskProjects);
     setErrors(nextErrors);
     setSaveError('');
@@ -82,30 +97,75 @@ export default function EditorDialog({ editor, workspace, taskProjects, onClose,
     else cleanValues.title = values.title.trim();
 
     try {
-      onSave(cleanValues);
-    } catch {
-      setSaveError('No se pudieron guardar los cambios en este navegador. Intenta de nuevo.');
+      await onSave(cleanValues);
+    } catch (error) {
+      setErrors(error.fields || {});
+      setSaveError(error.message);
+    }
+  }
+
+  function cancelDelete() {
+    restoreDeleteFocus.current = true;
+    setConfirmingDelete(false);
+  }
+
+  async function remove() {
+    if (busy) return;
+    setDeleteError('');
+    try {
+      await onDelete();
+    } catch (error) {
+      setDeleteError(error.message);
     }
   }
 
   const title = `${isEditing ? 'Editar' : 'Crear'} ${isProject ? 'proyecto' : 'tarea'}`;
+  const deleteAction = isProject ? 'Eliminar proyecto' : 'Eliminar tarea';
+  const itemName = isProject ? editor.item?.name : editor.item?.title;
   return (
     <dialog
       ref={dialog}
-      className="editor"
-      aria-labelledby="dialog-title"
+      className={confirmingDelete ? 'editor editor-delete' : 'editor'}
+      aria-labelledby={confirmingDelete ? 'delete-title' : 'dialog-title'}
+      aria-describedby={confirmingDelete ? 'delete-description' : undefined}
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        if (busy) return;
+        if (confirmingDelete) cancelDelete();
+        else onClose();
       }}
     >
-      <div className="dialog-header">
+      {confirmingDelete && (
+        <>
+          <div className="delete-confirmation">
+            <span className="square-icon tone-rose"><Icon name="trash" /></span>
+            <div>
+              <h2 id="delete-title">¿{deleteAction}?</h2>
+              <p id="delete-description">
+                {isProject ? 'Se eliminará el proyecto ' : 'Se eliminará la tarea '}
+                <strong>«{itemName}»</strong>
+                {isProject ? ', junto con sus tareas y su historial.' : ' junto con su historial.'}
+              </p>
+              {deleteError && <p className="field-error" role="alert">{deleteError}</p>}
+            </div>
+          </div>
+          <div className="dialog-actions">
+            <button ref={cancelDeleteButton} className="button button-secondary" type="button" disabled={busy} onClick={cancelDelete}>
+              Cancelar
+            </button>
+            <button className="button button-delete" type="button" disabled={busy} onClick={remove}>
+              {busy ? 'Eliminando…' : deleteAction}
+            </button>
+          </div>
+        </>
+      )}
+      <div className="dialog-header" hidden={confirmingDelete}>
         <h2 id="dialog-title">{title}</h2>
-        <button className="icon-button" type="button" aria-label="Cerrar formulario" onClick={onClose}>
+        <button className="icon-button" type="button" aria-label="Cerrar formulario" onClick={onClose} disabled={busy}>
           <Icon name="x" />
         </button>
       </div>
-      <form onSubmit={submit} noValidate>
+      <form onSubmit={submit} noValidate aria-busy={busy} hidden={confirmingDelete}>
         <div className="dialog-fields">
           {isProject ? (
             <>
@@ -148,6 +208,7 @@ export default function EditorDialog({ editor, workspace, taskProjects, onClose,
                   <Select
                     {...props}
                     required
+                    disabled={!isAdministrator}
                     value={values.leaderId}
                     onChange={(event) => change('leaderId', event.target.value)}
                   >
@@ -169,13 +230,15 @@ export default function EditorDialog({ editor, workspace, taskProjects, onClose,
                   <label className="member-choice" key={user.id}>
                     <input
                       type="checkbox"
+                      name="memberIds"
+                      value={user.id}
                       checked={values.memberIds.includes(user.id)}
                       onChange={(event) => toggleMember(user.id, event.target.checked)}
                     />
                     <Avatar user={user} />
                     <span>
                       <strong>{user.name}</strong>
-                      <small>{user.role}</small>
+                      <small>{ROLE_LABELS[user.role]}</small>
                     </span>
                   </label>
                 ))}
@@ -253,7 +316,7 @@ export default function EditorDialog({ editor, workspace, taskProjects, onClose,
                       value={values.status}
                       onChange={(event) => change('status', event.target.value)}
                     >
-                      <Options values={TASK_STATUSES} />
+                      <Options values={taskStatusOptions(editor.item?.status)} />
                     </Select>
                   )}
                 </Field>
@@ -295,16 +358,25 @@ export default function EditorDialog({ editor, workspace, taskProjects, onClose,
           )}
         </div>
         <div className="dialog-actions">
-          {!isProject && isEditing && (
-            <button className="button button-secondary" type="button">
-              Eliminar tarea
+          {isEditing && (
+            <button
+              ref={deleteButton}
+              className="button button-secondary button-danger"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setDeleteError('');
+                setConfirmingDelete(true);
+              }}
+            >
+              {deleteAction}
             </button>
           )}
-          <button className="button button-secondary" type="button" onClick={onClose}>
+          <button className="button button-secondary" type="button" onClick={onClose} disabled={busy}>
             Cancelar
           </button>
-          <button className="button button-primary" type="submit">
-            {isEditing ? 'Guardar cambios' : title}
+          <button className="button button-primary" type="submit" disabled={busy}>
+            {busy ? 'Procesando…' : isEditing ? 'Guardar cambios' : title}
           </button>
         </div>
       </form>

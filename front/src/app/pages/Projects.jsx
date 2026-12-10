@@ -4,7 +4,7 @@ import { Avatar, Badge, EmptyState, Icon, Options, Select } from '../components/
 import { PROJECT_STATUSES, PROJECT_STATUS_TONES } from '../model/options.js';
 
 export default function Projects({ workspace }) {
-  const { projects, tasks, users } = workspace;
+  const { projects, users } = workspace;
   const [filters, setFilters] = useSearchParams();
   const status = filters.get('estado') || '';
   const displayedProjects = status ? projects.filter((project) => project.status === status) : projects;
@@ -17,6 +17,7 @@ export default function Projects({ workspace }) {
           <p>Consulta los equipos y el avance de cada proyecto.</p>
         </div>
         <Select
+          name="estado"
           aria-label="Filtrar proyectos por estado"
           value={status}
           onChange={(event) => setFilters(event.target.value ? { estado: event.target.value } : {})}
@@ -42,7 +43,7 @@ export default function Projects({ workspace }) {
               <p>
                 <strong>Líder</strong> {users.find((user) => user.id === project.leaderId)?.name}
               </p>
-              <ProjectProgress project={project} tasks={tasks} />
+              <ProjectProgress project={project} />
               <div className="project-card-footer">
                 <div className="avatar-stack" aria-label={`${project.memberIds.length} integrantes`}>
                   {users

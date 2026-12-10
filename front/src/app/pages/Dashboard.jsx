@@ -1,10 +1,11 @@
 import { Link } from 'react-router';
 import ProjectProgress from '../components/ProjectProgress.jsx';
+import ProjectIllustration from '../components/ProjectIllustration.jsx';
 import TaskTable from '../components/TaskTable.jsx';
 import { EmptyState, Icon } from '../components/UI.jsx';
 import { isOverdue } from '../utils/dates.js';
 
-export default function Dashboard({ workspace, currentUser, onEditTask }) {
+export default function Dashboard({ workspace, currentUser, onEditTask, onHistory, busy }) {
   const { projects, tasks, users } = workspace;
   const activeProjects = projects.filter((project) => project.status === 'active');
   const openTasks = tasks.filter((task) => task.status !== 'done');
@@ -54,30 +55,7 @@ export default function Dashboard({ workspace, currentUser, onEditTask }) {
             Ver proyectos
           </Link>
         </div>
-        <div className="hero-art" aria-hidden="true">
-          <div className="orbit orbit-outer" />
-          <div className="orbit orbit-inner" />
-          <div className="hero-tile hero-tile-calendar">
-            <Icon name="calendar-blank" />
-          </div>
-          <div className="hero-tile hero-tile-tasks">
-            <div>
-              <i />
-              <span />
-            </div>
-            <div>
-              <i />
-              <span />
-            </div>
-            <div>
-              <i />
-              <span />
-            </div>
-          </div>
-          <div className="hero-tile hero-tile-check">
-            <Icon name="check" />
-          </div>
-        </div>
+        <ProjectIllustration />
       </section>
 
       <section className="metrics" aria-label="Indicadores del espacio">
@@ -113,6 +91,8 @@ export default function Dashboard({ workspace, currentUser, onEditTask }) {
               users={users}
               currentUser={currentUser}
               onEdit={onEditTask}
+              onHistory={onHistory}
+              busy={busy}
             />
           ) : (
             <EmptyState icon="check-circle" title="Estás al día">
@@ -138,7 +118,7 @@ export default function Dashboard({ workspace, currentUser, onEditTask }) {
                     </span>
                     {project.name}
                   </Link>
-                  <ProjectProgress project={project} tasks={tasks} />
+                  <ProjectProgress project={project} />
                 </div>
               ))}
             </div>

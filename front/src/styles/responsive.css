@@ -197,6 +197,9 @@
     grid-column: 1 / -1;
     width: auto;
   }
+  .task-action {
+    min-height: 34px;
+  }
   .task-table td[data-label]::before {
     content: attr(data-label);
     display: block;

@@ -19,9 +19,18 @@ export const PROJECT_STATUSES = {
 export const PROJECT_STATUS_TONES = { active: 'green', paused: 'amber', done: 'slate' };
 
 export const ROLES = {
-  administrator: 'Administradora',
+  administrator: 'administrator',
+  leader: 'leader',
+  member: 'member',
+};
+
+export const ROLE_LABELS = {
+  administrator: 'Administrador',
   leader: 'Líder de proyecto',
   member: 'Integrante',
 };
 
-export const DEMO_USER_ID = 'valentina';
+export function taskStatusOptions(status) {
+  if (status !== 'done') return TASK_STATUSES;
+  return { progress: TASK_STATUSES.progress, done: TASK_STATUSES.done };
+}

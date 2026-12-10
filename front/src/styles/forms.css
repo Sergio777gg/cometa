@@ -40,6 +40,9 @@ body:has(.editor[open]) {
   display: flex;
   flex-direction: column;
 }
+.editor > [hidden] {
+  display: none;
+}
 .dialog-fields {
   display: grid;
   gap: 13px;
@@ -109,7 +112,100 @@ body:has(.editor[open]) {
 }
 .dialog-actions {
   justify-content: flex-end;
+  flex-wrap: wrap;
   border-top: 1px solid var(--line);
+}
+.button-danger {
+  margin-right: auto;
+  color: var(--danger);
+}
+.editor-delete {
+  width: min(440px, calc(100% - 28px));
+}
+.delete-confirmation {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  padding: 22px 20px;
+  overflow: auto;
+}
+.delete-confirmation h2 {
+  margin-bottom: 6px;
+  font-size: 1.18rem;
+  letter-spacing: -0.02em;
+}
+#delete-description {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#delete-description strong {
+  color: var(--text);
+}
+.delete-confirmation .field-error {
+  margin-top: 9px;
+}
+.editor-delete .dialog-actions {
+  flex-shrink: 0;
+  background: var(--surface-subtle);
+}
+.button-delete {
+  color: var(--text-inverse);
+  background: var(--danger-fill);
+}
+.button-delete:hover:not(:disabled) {
+  background: var(--danger);
+}
+.public-shell {
+  width: min(100% - 32px, 1120px);
+  margin-inline: auto;
+}
+.public-header {
+  display: flex;
+  align-items: center;
+  min-height: 76px;
+}
+.brand.public-brand {
+  margin: 0;
+  color: var(--text);
+}
+.login-card {
+  width: min(100%, 440px);
+  margin: clamp(10px, 5vw, 48px) auto 24px;
+  padding: clamp(20px, 6vw, 36px);
+}
+.login-card h1 {
+  margin-bottom: 22px;
+  font-size: 1.65rem;
+}
+.login-card form {
+  display: grid;
+  gap: 16px;
+}
+.auth-switch {
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.users-table td {
+  overflow-wrap: anywhere;
+}
+.users-table select {
+  width: 100%;
+  min-width: 0;
+}
+.history-list {
+  display: grid;
+  margin: 0;
+  padding-left: 22px;
+  gap: 10px;
+  font-size: 0.875rem;
+}
+.history-list span {
+  display: block;
+  color: var(--muted);
 }
 .notice-region {
   position: fixed;

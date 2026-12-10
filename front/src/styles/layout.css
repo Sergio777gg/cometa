@@ -104,18 +104,24 @@
   width: 34px;
   height: 34px;
 }
-.profile label {
-  margin-top: 4px;
+.sign-out {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--sidebar-border);
+  border-radius: 8px;
+  background: transparent;
   color: var(--sidebar-text);
   font-size: 0.8125rem;
 }
-.profile select {
-  min-height: 36px;
-  border-color: var(--sidebar-border);
+.sign-out:hover {
   background: var(--sidebar-hover);
   color: var(--text-inverse);
 }
-.profile select:focus-visible {
+.sign-out:focus-visible {
   outline-color: var(--blue-300);
 }
 .menu-toggle {

@@ -1,31 +1,40 @@
 import { useSearchParams } from 'react-router';
 import { PRIORITIES, TASK_STATUSES } from '../model/options.js';
-import { daysFromToday, isOverdue } from '../utils/dates.js';
+import { useApi } from '../services/useApi.js';
 import TaskTable from './TaskTable.jsx';
 import { EmptyState, Icon, Options, Select } from './UI.jsx';
 
 export default function TaskList({
-  tasks,
+  revision,
   projects,
   users,
   currentUser,
   showProject,
   showProjectFilter = false,
+  fixedProjectId,
   onEdit,
   onStatusChange,
+  onHistory,
+  onSessionExpired,
+  busy,
 }) {
   const [filters, setFilters] = useSearchParams();
   const query = filters.get('q') || '';
-  const search = query.trim().toLocaleLowerCase('es');
   const projectId = showProjectFilter ? filters.get('proyecto') || '' : '';
   const status = filters.get('estado') || '';
   const priority = filters.get('prioridad') || '';
   const assignee = filters.get('responsable') || '';
   const due = filters.get('vencimiento') || '';
   const date = filters.get('fecha') || '';
-  const today = daysFromToday();
-  const nextWeek = daysFromToday(7);
   const hasFilters = Boolean(query || projectId || status || priority || assignee || due);
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries({
+    q: query.trim(), projectId: fixedProjectId || projectId, status, priority, assigneeId: assignee,
+    due: due === 'date' && !date ? '' : due, date: due === 'date' ? date : '',
+  })) {
+    if (value) search.set(key, value);
+  }
+  const { data: filteredTasks, error, retry } = useApi('/tasks?' + search, revision, onSessionExpired);
 
   function updateFilter(key, value) {
     const next = new URLSearchParams(filters);
@@ -35,22 +44,6 @@ export default function TaskList({
     setFilters(next, { replace: true });
   }
 
-  const filteredTasks = tasks
-    .filter((task) => {
-      if (!task.title.toLocaleLowerCase('es').includes(search)) return false;
-      if (projectId && task.projectId !== projectId) return false;
-      if (status === 'open' && task.status === 'done') return false;
-      if (status && status !== 'open' && task.status !== status) return false;
-      if (priority && task.priority !== priority) return false;
-      if (assignee === 'unassigned' && task.assigneeId) return false;
-      if (assignee && assignee !== 'unassigned' && task.assigneeId !== assignee) return false;
-      if (due === 'overdue' && !isOverdue(task)) return false;
-      if (due === 'soon' && (task.dueDate < today || task.dueDate > nextWeek)) return false;
-      if (due === 'date' && date && task.dueDate !== date) return false;
-      return true;
-    })
-    .sort((first, second) => first.dueDate.localeCompare(second.dueDate));
-
   return (
     <section className="panel task-list" aria-label="Listado de tareas">
       <div className="filters">
@@ -59,6 +52,8 @@ export default function TaskList({
           <span className="visually-hidden">Buscar tarea</span>
           <input
             type="search"
+            name="q"
+            maxLength={80}
             placeholder="Buscar tarea…"
             value={query}
             onChange={(event) => updateFilter('q', event.target.value)}
@@ -66,6 +61,7 @@ export default function TaskList({
         </label>
         {showProjectFilter && (
           <Select
+            name="proyecto"
             aria-label="Filtrar por proyecto"
             value={projectId}
             onChange={(event) => updateFilter('proyecto', event.target.value)}
@@ -79,6 +75,7 @@ export default function TaskList({
           </Select>
         )}
         <Select
+          name="estado"
           aria-label="Filtrar por estado"
           value={status}
           onChange={(event) => updateFilter('estado', event.target.value)}
@@ -88,6 +85,7 @@ export default function TaskList({
           <Options values={TASK_STATUSES} />
         </Select>
         <Select
+          name="prioridad"
           aria-label="Filtrar por prioridad"
           value={priority}
           onChange={(event) => updateFilter('prioridad', event.target.value)}
@@ -96,6 +94,7 @@ export default function TaskList({
           <Options values={PRIORITIES} />
         </Select>
         <Select
+          name="responsable"
           aria-label="Filtrar por responsable"
           value={assignee}
           onChange={(event) => updateFilter('responsable', event.target.value)}
@@ -109,6 +108,7 @@ export default function TaskList({
           ))}
         </Select>
         <Select
+          name="vencimiento"
           aria-label="Filtrar por fecha límite"
           value={due}
           onChange={(event) => updateFilter('vencimiento', event.target.value)}
@@ -121,6 +121,7 @@ export default function TaskList({
         {due === 'date' && (
           <input
             type="date"
+            name="fecha"
             aria-label="Fecha límite exacta"
             value={date}
             onChange={(event) => updateFilter('fecha', event.target.value)}
@@ -129,7 +130,9 @@ export default function TaskList({
       </div>
       <div className="filter-summary">
         <span role="status">
-          {filteredTasks.length} {filteredTasks.length === 1 ? 'tarea' : 'tareas'}
+          {filteredTasks
+            ? filteredTasks.length + (filteredTasks.length === 1 ? ' tarea' : ' tareas')
+            : !error && 'Cargando tareas…'}
         </span>
         {hasFilters && (
           <button type="button" className="text-link" onClick={() => setFilters({}, { replace: true })}>
@@ -137,7 +140,13 @@ export default function TaskList({
           </button>
         )}
       </div>
-      {filteredTasks.length ? (
+      {error ? (
+        <EmptyState icon="warning-circle" title="No pudimos cargar las tareas" action={
+          <button className="button button-secondary" onClick={retry}>Reintentar</button>
+        }>
+          {error.message}
+        </EmptyState>
+      ) : filteredTasks?.length ? (
         <TaskTable
           tasks={filteredTasks}
           projects={projects}
@@ -146,8 +155,10 @@ export default function TaskList({
           showProject={showProject}
           onEdit={onEdit}
           onStatusChange={onStatusChange}
+          onHistory={onHistory}
+          busy={busy}
         />
-      ) : (
+      ) : filteredTasks && (
         <EmptyState
           icon={hasFilters ? 'magnifying-glass' : 'list-checks'}
           title={hasFilters ? 'Sin resultados' : 'Aún no hay tareas'}

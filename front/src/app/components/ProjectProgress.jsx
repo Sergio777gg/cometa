@@ -1,13 +1,12 @@
-export default function ProjectProgress({ project, tasks }) {
-  const projectTasks = tasks.filter((task) => task.projectId === project.id);
-  const completed = projectTasks.filter((task) => task.status === 'done').length;
-  const percent = projectTasks.length ? Math.round((completed / projectTasks.length) * 100) : 0;
+export default function ProjectProgress({ project }) {
+  const { totalTasks, completedTasks } = project;
+  const percent = totalTasks ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
   return (
     <div className={`project-progress tone-${project.tone}`}>
       <div>
         <span>
-          {completed} de {projectTasks.length} tareas
+          {completedTasks} de {totalTasks} tareas
         </span>
         <strong>{percent}%</strong>
       </div>

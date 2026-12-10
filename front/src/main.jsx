@@ -4,12 +4,15 @@ import { BrowserRouter } from 'react-router';
 import '@fontsource-variable/inter';
 import '@phosphor-icons/web/regular';
 import App from './app/App.jsx';
+import { AuthProvider } from './app/services/auth.jsx';
 import './styles.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 );

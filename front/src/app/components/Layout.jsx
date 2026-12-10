@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import { formatToday } from '../utils/dates.js';
-import { Avatar, Icon, Select } from './UI.jsx';
+import { ROLE_LABELS, ROLES } from '../model/options.js';
+import { Avatar, Icon } from './UI.jsx';
 
 const navigation = [
   { to: '/', label: 'Resumen', icon: 'squares-four', end: true },
   { to: '/proyectos', label: 'Proyectos', icon: 'folder-simple' },
   { to: '/tareas', label: 'Tareas', icon: 'list-checks' },
+  { to: '/usuarios', label: 'Usuarios', icon: 'users', administrator: true },
 ];
 
-export default function Layout({ currentUser, users, onProfileChange, section, onNewProject, children }) {
+export default function Layout({ currentUser, onLogout, busy, section, onNewProject, children }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -36,7 +38,8 @@ export default function Layout({ currentUser, users, onProfileChange, section, o
         </button>
         <nav className="navigation" id="navigation" aria-label="Navegación principal">
           <p>Espacio de trabajo</p>
-          {navigation.map(({ to, label, icon, end }) => (
+          {navigation.filter((item) => !item.administrator || currentUser?.role === ROLES.administrator)
+            .map(({ to, label, icon, end }) => (
             <NavLink key={to} to={to} end={end} onClick={() => setMenuOpen(false)}>
               <Icon name={icon} />
               {label}
@@ -49,17 +52,13 @@ export default function Layout({ currentUser, users, onProfileChange, section, o
               <Avatar user={currentUser} />
               <div>
                 <strong>{currentUser.name}</strong>
-                <span>{currentUser.role}</span>
+                <span>{ROLE_LABELS[currentUser.role]}</span>
               </div>
             </div>
-            <label htmlFor="demo-profile">Perfil de demostración</label>
-            <Select id="demo-profile" value={currentUser.id} onChange={(event) => onProfileChange(event.target.value)}>
-              {users.map((user) => (
-                <option key={user.id} value={user.id}>
-                  {user.name}
-                </option>
-              ))}
-            </Select>
+            <button className="sign-out" type="button" onClick={onLogout} disabled={busy}>
+              <Icon name="sign-out" />
+              Cerrar sesión
+            </button>
           </div>
         )}
       </aside>
@@ -76,7 +75,7 @@ export default function Layout({ currentUser, users, onProfileChange, section, o
               {formatToday()}
             </span>
             {onNewProject && (
-              <button className="button button-primary" onClick={onNewProject}>
+              <button className="button button-primary" onClick={onNewProject} disabled={busy}>
                 <Icon name="plus" />
                 Nuevo proyecto
               </button>

@@ -1,4 +1,4 @@
-import { PRIORITIES, TASK_STATUSES } from '../model/options.js';
+import { PRIORITIES, TASK_STATUSES, taskStatusOptions } from '../model/options.js';
 import { canChangeTaskStatus, canManageProject } from '../model/permissions.js';
 import { formatDate, isOverdue } from '../utils/dates.js';
 import { Avatar, Badge, Icon, Options, Select } from './UI.jsx';
@@ -15,6 +15,8 @@ export default function TaskTable({
   showProject = true,
   onEdit,
   onStatusChange,
+  onHistory,
+  busy,
 }) {
   return (
     <table className={`task-table ${compact ? 'task-table-compact' : ''}`}>
@@ -32,26 +34,41 @@ export default function TaskTable({
           const project = projects.find((item) => item.id === task.projectId);
           const assignee = users.find((user) => user.id === task.assigneeId);
           const overdue = isOverdue(task);
+          const canEdit = onEdit && canManageProject(currentUser, project);
 
           return (
             <tr key={task.id}>
               <td className="task-name">
-                {onEdit && canManageProject(currentUser, project) ? (
-                  <button
-                    className="text-button"
-                    type="button"
-                    aria-label={`Editar tarea ${task.title}`}
-                    onClick={() => onEdit(task)}
-                  >
-                    <span>{task.title}</span>
-                    <span className="task-edit-label" aria-hidden="true">
-                      Editar
-                    </span>
-                  </button>
-                ) : (
-                  <strong>{task.title}</strong>
-                )}
+                <strong className="task-title">{task.title}</strong>
                 {showProject && project && <span className="task-project">{project.name}</span>}
+                {(canEdit || onHistory) && (
+                  <div className="task-actions">
+                    {canEdit && (
+                      <button
+                        className="button button-secondary task-action"
+                        type="button"
+                        aria-label={`Editar tarea ${task.title}`}
+                        disabled={busy}
+                        onClick={() => onEdit(task)}
+                      >
+                        <Icon name="pencil-simple" />
+                        Editar
+                      </button>
+                    )}
+                    {onHistory && (
+                      <button
+                        className="button button-secondary task-action"
+                        type="button"
+                        aria-label={`Historial de ${task.title}`}
+                        disabled={busy}
+                        onClick={() => onHistory(task)}
+                      >
+                        <Icon name="clock-counter-clockwise" />
+                        Historial
+                      </button>
+                    )}
+                  </div>
+                )}
               </td>
               {!compact && (
                 <td data-label="Responsable">
@@ -69,11 +86,13 @@ export default function TaskTable({
                 {onStatusChange && canChangeTaskStatus(currentUser, project, task) ? (
                   <span className={`status-select tone-${statusTones[task.status]}`}>
                     <Select
+                      id={'estado-tarea-' + task.id}
                       aria-label={`Estado de ${task.title}`}
                       value={task.status}
+                      disabled={busy}
                       onChange={(event) => onStatusChange(task, event.target.value)}
                     >
-                      <Options values={TASK_STATUSES} />
+                      <Options values={taskStatusOptions(task.status)} />
                     </Select>
                   </span>
                 ) : (
